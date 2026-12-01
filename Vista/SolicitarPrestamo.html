@@ -38,7 +38,6 @@
         .table-custom thead { background: #064e3b; color: #ffffff; }
         .table-custom tbody tr:hover { background-color: #f8fafc; }
 
-        /* Sin ruedas en los campos numéricos */
         input[type=number]::-webkit-outer-spin-button,
         input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         input[type=number] { -moz-appearance: textfield; appearance: textfield; }
@@ -62,24 +61,46 @@
     <div class="container py-4" style="max-width: 1150px;">
 
         <div class="row g-3 mb-4">
-            <div class="col-md-6">
+            <div class="col-md-3 col-6">
                 <div class="card card-kpi p-3">
                     <div class="d-flex align-items-center">
-                        <div class="p-3 bg-warning bg-opacity-10 text-warning rounded-3 me-3 fs-3"><i class="bi bi-hourglass-split"></i></div>
+                        <div class="p-2 bg-warning bg-opacity-10 text-warning rounded-3 me-3 fs-4"><i class="bi bi-hourglass-split"></i></div>
                         <div>
-                            <div class="text-muted small fw-semibold">Solicitudes pendientes</div>
-                            <h3 class="mb-0 fw-bold text-dark" id="kpiPendientes">0</h3>
+                            <div class="text-muted small fw-semibold">Pendientes</div>
+                            <h4 class="mb-0 fw-bold text-dark" id="kpiPendientes">0</h4>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-3 col-6">
                 <div class="card card-kpi p-3" style="border-left-color: #0284c7;">
                     <div class="d-flex align-items-center">
-                        <div class="p-3 bg-success bg-opacity-10 text-success rounded-3 me-3 fs-3"><i class="bi bi-check-circle"></i></div>
+                        <div class="p-2 bg-success bg-opacity-10 text-success rounded-3 me-3 fs-4"><i class="bi bi-check-circle"></i></div>
                         <div>
-                            <div class="text-muted small fw-semibold">Préstamos aprobados</div>
-                            <h3 class="mb-0 fw-bold text-success" id="kpiAprobados">0</h3>
+                            <div class="text-muted small fw-semibold">Aprobados</div>
+                            <h4 class="mb-0 fw-bold text-success" id="kpiAprobados">0</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card card-kpi p-3" style="border-left-color: #6366f1;">
+                    <div class="d-flex align-items-center">
+                        <div class="p-2 bg-primary bg-opacity-10 text-primary rounded-3 me-3 fs-4"><i class="bi bi-layers"></i></div>
+                        <div>
+                            <div class="text-muted small fw-semibold">Préstamos activos</div>
+                            <h4 class="mb-0 fw-bold text-primary" id="kpiActivos">0 / 3</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card card-kpi p-3" style="border-left-color: #059669;">
+                    <div class="d-flex align-items-center">
+                        <div class="p-2 bg-success bg-opacity-10 text-success rounded-3 me-3 fs-4"><i class="bi bi-piggy-bank"></i></div>
+                        <div>
+                            <div class="text-muted small fw-semibold">Cupo disponible</div>
+                            <h4 class="mb-0 fw-bold text-success" id="kpiCupoDisponible">$ 80.000.000</h4>
                         </div>
                     </div>
                 </div>
@@ -92,7 +113,8 @@
             <div class="col-lg-5">
                 <div class="panel-blanco h-100">
                     <h5 class="fw-bold text-dark mb-1"><i class="bi bi-send text-success me-2"></i>Nueva solicitud</h5>
-                    <p class="text-muted small mb-4">Máximo 3 préstamos activos o pendientes a la vez.</p>
+                    <p class="text-muted small mb-3">Máximo 3 préstamos activos o pendientes a la vez (tope total $80.000.000).</p>
+                    <div id="alertaCupo" class="alert alert-warning py-2 px-3 small d-none mb-3"></div>
 
                     <form id="formSolicitud">
                         <div class="mb-3">
@@ -101,7 +123,7 @@
                                 <span class="input-group-text"><i class="bi bi-currency-dollar"></i></span>
                                 <input type="number" id="valorSolicitud" class="form-control" min="100000" max="80000000" step="1" placeholder="Ej: 1000000" required>
                             </div>
-                            <div class="form-text">Entre $100.000 y $80.000.000</div>
+                            <div class="form-text" id="infoCupoForm">Entre $100.000 y $80.000.000</div>
                         </div>
 
                         <div class="mb-3">
@@ -134,9 +156,17 @@
             <!-- MIS SOLICITUDES -->
             <div class="col-lg-7">
                 <div class="panel-blanco h-100">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                         <h5 class="fw-bold text-dark mb-0"><i class="bi bi-list-check text-success me-2"></i>Mis Solicitudes</h5>
-                        <span class="badge bg-success" id="contadorSolicitudes">0 solicitud(es)</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="filtroEstadoSolicitud" class="form-select form-select-sm" style="width: auto;">
+                                <option value="">Todos los estados</option>
+                                <option value="Pendiente">Pendiente</option>
+                                <option value="Aprobado">Aprobado</option>
+                                <option value="Rechazado">Rechazado</option>
+                            </select>
+                            <span class="badge bg-success" id="contadorSolicitudes">0 solicitud(es)</span>
+                        </div>
                     </div>
                     <div class="table-responsive">
                         <table class="table table-bordered table-custom align-middle mb-0">
@@ -145,13 +175,14 @@
                                     <th class="text-center">Código</th>
                                     <th>Fecha</th>
                                     <th class="text-end">Valor</th>
+                                    <th class="text-end">Saldo</th>
                                     <th class="text-center">Tasa</th>
                                     <th class="text-center">Cuotas</th>
                                     <th class="text-center">Estado</th>
                                 </tr>
                             </thead>
                             <tbody id="lista-solicitudes">
-                                <tr><td colspan="6" class="text-center text-muted py-4">Cargando tus solicitudes...</td></tr>
+                                <tr><td colspan="7" class="text-center text-muted py-4">Cargando tus solicitudes...</td></tr>
                             </tbody>
                         </table>
                     </div>

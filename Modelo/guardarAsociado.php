@@ -39,8 +39,8 @@ try {
         throw new Exception("La contraseña debe tener al menos 8 caracteres.");
     }
 
-    $asociado = new Asociado($datos);
-    $resultado = $asociado->guardar();
+    $asociado = new Asociado(); // AGREGADO (cambio): antes era new Asociado($datos)
+    $resultado = $asociado->guardar($datos); // AGREGADO (cambio): antes era guardar()
 
     if ($resultado) {
         http_response_code(201);

@@ -17,11 +17,15 @@ try {
     $prestamoObj = new Prestamo();
 
     switch ($metodo) {
-        // GET: mis solicitudes y préstamos
+        // GET: mis solicitudes, préstamos y resumen de cupo disponible ($80M / 3 préstamos)
         case 'GET':
+            $filtros = [
+                'estado' => $_GET['estado'] ?? ''
+            ];
             echo json_encode([
-                'success' => true,
-                'solicitudes' => $prestamoObj->obtenerMisSolicitudes($documento)
+                'success'     => true,
+                'solicitudes' => $prestamoObj->obtenerMisSolicitudes($documento, $filtros),
+                'resumen'     => $prestamoObj->obtenerResumenAsociado($documento)
             ]);
             break;
 
@@ -39,6 +43,7 @@ try {
             break;
 
         default:
+            http_response_code(405);
             echo json_encode(['success' => false, 'mensaje' => 'Método no soportado']);
             break;
     }

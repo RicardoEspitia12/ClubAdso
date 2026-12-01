@@ -135,3 +135,65 @@
                             <input class="form-check-input" type="radio" id="masculino" name="genero" value="masculino">
                             <label class="form-check-label small" for="masculino">Masculino</label>
                         </div>
+                    </div> <!-- AGREGADO: cierra caja-genero -->
+                </div> <!-- AGREGADO: cierra col-12 -->
+
+                <!-- AGREGADO: botón de guardar -->
+                <div class="col-12 mt-2">
+                    <button type="submit" class="btn btn-success w-100 fw-semibold py-2">
+                        <i class="bi bi-person-check me-1"></i> Registrarme
+                    </button>
+                </div>
+
+            </div> <!-- AGREGADO: cierra row -->
+        </form> <!-- AGREGADO -->
+    </div> <!-- AGREGADO: cierra card-registro -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- AGREGADO: envía el formulario como JSON a guardarAsociado.php -->
+    <script>
+        document.getElementById('formRegistro').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const password = document.getElementById('password').value;
+            if (password !== document.getElementById('confirmarPassword').value) {
+                alert('Las contraseñas no coinciden.');
+                return;
+            }
+
+            const datos = {
+                documento: document.getElementById('documento').value.trim(),
+                nombre: document.getElementById('nombre').value.trim(),
+                apellidos: document.getElementById('apellidos').value.trim(),
+                fechaNacimiento: document.getElementById('fechaNacimiento').value,
+                genero: document.querySelector('input[name="genero"]:checked').value,
+                direccionResidencia: document.getElementById('direccionResidencia').value.trim(),
+                ciudad: document.getElementById('ciudad').value,
+                telefono: document.getElementById('telefono').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                password: password
+            };
+
+            try {
+                const respuesta = await fetch('../Modelo/guardarAsociado.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(datos)
+                });
+                const resultado = await respuesta.json();
+
+                if (!respuesta.ok || !resultado.success) {
+                    throw new Error(resultado.mensaje || 'No se pudo registrar.');
+                }
+
+                alert(resultado.mensaje);
+                window.location.href = 'Login.html';
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+    </script>
+    <!-- FIN AGREGADO -->
+</body>
+</html>
